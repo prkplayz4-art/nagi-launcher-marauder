@@ -1,0 +1,37 @@
+name: Build Nagi Launcher
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      
+      - name: Install PlatformIO
+        run: |
+          pip install --upgrade pip
+          pip install platformio
+      
+      - name: Build for Marauder Mini
+        run: pio run -e marauder_mini
+        continue-on-error: false
+      
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nagi-Launcher-Marauder-Mini
+          path: .pio/build/marauder_mini/firmware.bin
+          if-no-files-found: error
